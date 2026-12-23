@@ -15,6 +15,10 @@ bool test_bit(uint8_t *bitmap, uint64_t bit_pos) {
     return bitmap[bit_pos / 8] & (1 << (bit_pos % 8));
 }
 
+bool is_byte_full(uint8_t *bitmap, uint64_t byte_pos) {
+    return bitmap[byte_pos] == 0xFF;
+}
+
 uint64_t set_first_free_zero(uint8_t *bitmap, uint64_t max_bytes) {
     uint64_t bit_pos = find_first_zero(bitmap, max_bytes);
     if (bit_pos != UINT64_MAX) 

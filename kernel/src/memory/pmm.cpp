@@ -102,7 +102,7 @@ void PMM::init_PMM(struct limine_memmap_response* memmap, uint64_t hhdm_offset) 
 paddr_t PMM::alloc_frame() {
     acquire(&lock);
     // convention, if first_free_frame was set to a OXFF byte, that means there are no free frames
-    if (bitmap[first_free_frame] == 0xFF) {
+    if (is_byte_full(bitmap, first_free_frame)) {
         release(&lock);
         return 0;
     }
@@ -123,12 +123,12 @@ paddr_t PMM::alloc_frame() {
     // 8 because bitmap is uint8_t *
     paddr_t new_frame = ((8 * first_free_frame) + bit) * FRAME_SIZE;
 
-    if (bitmap[first_free_frame] == 0xFF) {
+    if (is_byte_full(bitmap, first_free_frame)) {
         // byte is now fully used
         // scan for next unused bit
         uint64_t index = first_free_frame;
         for (; first_free_frame < bit_map_size; first_free_frame++) 
-            if (bitmap[first_free_frame] != 0xFF)
+            if (is_byte_full(bitmap, first_free_frame) == false)
                 break;
         
         // found a byte with free bits
@@ -139,7 +139,7 @@ paddr_t PMM::alloc_frame() {
 
         // wrap arround and keep scanning for a free bit
         for (first_free_frame = 0; first_free_frame < index; first_free_frame++)
-            if (bitmap[first_free_frame] != 0xFF)
+            if (is_byte_full(bitmap, first_free_frame) == false)
                 break;
 
         // if the scan succeeded, first_free_frame now points to the index
@@ -154,9 +154,13 @@ paddr_t PMM::alloc_frame() {
 }
 
 paddr_t PMM::alloc_frames(uint64_t nr) {
+    // alloc_frame is faster that alloc_frames
+    if (nr == 1)
+        return alloc_frame();
+
     acquire(&lock);
     // convention, if first_free_frame was set to a OXFF byte, that means there are no free frames
-    if (bitmap[first_free_frame] == 0xFF) {
+    if (is_byte_full(bitmap, first_free_frame)) {
         release(&lock);
         return 0;
     }
@@ -248,12 +252,12 @@ paddr_t PMM::alloc_frames(uint64_t nr) {
     // 8 because bitmap is uint8_t *
     paddr_t new_frame = ((8 * result_index) + result_bit) * FRAME_SIZE;
 
-    if (bitmap[first_free_frame] == 0xFF) {
+    if (is_byte_full(bitmap, first_free_frame)) {
         // byte is now fully used
         // scan for next unused bit
         uint64_t index = first_free_frame;
         for (; first_free_frame < bit_map_size; first_free_frame++) 
-            if (bitmap[first_free_frame] != 0xFF)
+            if (is_byte_full(bitmap, first_free_frame) == false)
                 break;
         
         // found a byte with free bits
@@ -264,7 +268,7 @@ paddr_t PMM::alloc_frames(uint64_t nr) {
 
         // wrap arround and keep scanning for a free bit
         for (first_free_frame = 0; first_free_frame < index; first_free_frame++)
-            if (bitmap[first_free_frame] != 0xFF)
+            if (is_byte_full(bitmap, first_free_frame) == false)
                 break;
 
         // if the scan succeeded, first_free_frame now points to the index
@@ -295,9 +299,10 @@ void PMM::free_frame(paddr_t address) {
     clear_bit(bitmap, frame_index);
     nr_free_frames++;
 
-    // if we just freed a frame in a byte that is lower than our current starting search index,
-    // move our starting search index back
-    if (index < first_free_frame) {
+    // if we just freed a frame in a byte that is lower than our current starting search index
+    // or if the bitmap was previously full
+    // move the search index to current index
+    if (index < first_free_frame || is_byte_full(bitmap, first_free_frame)) {
         first_free_frame = index;
     }
     release(&lock);
@@ -316,10 +321,11 @@ void PMM::free_frames(paddr_t address, uint64_t nr) {
         // it shouldn't really happen
         return;
     }
-
-    // if we just freed a frame in a byte that is lower than our current starting search index,
-    // move our starting search index back
-    if (index < first_free_frame) {
+    
+    // if we just freed a frame in a byte that is lower than our current starting search index
+    // or if the bitmap was previously full
+    // move the search index to current index
+    if (index < first_free_frame || is_byte_full(bitmap, first_free_frame)) {
         first_free_frame = index;
     }
 
