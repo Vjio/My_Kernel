@@ -2,6 +2,8 @@
 
 A hobby kernel written in C and C++, built on top of the [Limine](https://github.com/limine-bootloader/limine) bootloader. This project is a personal learning exercise in OS development, with the goal of learning more about low-level systems programming, memory management, paging, scheduling and more.
 
+![Shell running in QEMU](demo.gif)
+
 ## Building & Running
 
 The project uses `make` for building.
