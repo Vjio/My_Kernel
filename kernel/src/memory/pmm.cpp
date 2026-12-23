@@ -18,16 +18,18 @@ namespace {
 }
 
 void PMM::init_PMM(struct limine_memmap_response* memmap, uint64_t hhdm_offset) {
+    if (bitmap != nullptr)
+        return;
+
     lock.locked = false;
     uint64_t highest_address = 0;
     uint64_t bitmap_physical_base = 0;
-    bitmap = nullptr;
 
+    // find the highest physical memory address in order to calculate bit map size
     for (uint64_t i = 0; i < memmap->entry_count; i++) {
         if (memmap->entries[i]->type != LIMINE_MEMMAP_USABLE)
             continue;
 
-        // find the highest physical memory address in order to calculate bit map size
         uint64_t top_of_region = memmap->entries[i]->base + memmap->entries[i]->length;
         if (top_of_region > highest_address) {
             highest_address = top_of_region;

@@ -133,10 +133,9 @@ extern void (*__init_array_end[])();
 
 struct flanterm_context *ft_ctx = nullptr;
 
-// this struct is only used to establish the kernel's struct before initializing its heap
-// (so as to circumvent a "chicken and egg" type of problem)
-// if you ever need to interact with the kernel process struct, ask the scheduler for it
-// (scheduler::get_running_thread). do not use this struct!
+// this struct is used to establish the kernel's struct before initializing its heap
+// (a process' struct does some bookkeeping for its heap)
+// once the heap and scheduler are initilized, this process can be used just like any other process
 struct process kernel_process;
 
 KeyboardDriver *g_keyboard_driver = nullptr;
@@ -256,8 +255,8 @@ extern "C" void kmain() {
         0        // fallback
     );
 
-    tss_init();
-    setup_gdt();
+    struct tss_entry *tss = tss_init();
+    setup_gdt(tss);
     load_tss();
     setup_idt();
     PIC_disable();
@@ -269,7 +268,7 @@ extern "C" void kmain() {
     heap_init(hhdm_request.response->offset, &kernel_process);
 
     if (!setup_acpi(rsdp, hhdm_request.response->offset)) {
-        printf("APIC setup failed!\n");
+        printf("ACPI setup failed!\n");
         hcf();
     }
 

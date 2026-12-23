@@ -2,9 +2,9 @@
 #include <stdint.h>
 #include "syscall.hpp"
 
-// you will see me use vector and int_no INTERCHANGEABLY
+// you will see me use vector and int_no interchangeably
 // this is because os_dev's code snippets uses vector
-// but i found int_no to be more intuitive initially
+// but i found int_no to be more intuitive
 
 #define SOFTWARE_EXCEPTION_NR   32
 #define HARDWARE_EXCEPTION_NR   16

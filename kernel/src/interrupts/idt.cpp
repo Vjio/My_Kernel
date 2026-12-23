@@ -362,7 +362,7 @@ void setup_idt() {
 
     // populate the table
     for (int i = 0; i < SOFTWARE_EXCEPTION_NR; i++) {
-        // double fault gets it's own ist (in case the kernel runs into a stack overflow)
+        // double fault gets its own ist (in case the kernel runs into a stack overflow)
         uint8_t ist = (i == 8) ? 1 : 0;
 
         // 0x8E means: Present(1), Ring 0(00), 64-bit Interrupt Gate(01110)

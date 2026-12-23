@@ -9,6 +9,8 @@ uint64_t kernel_pml4_phys = 0;
 extern "C" uint64_t get_cr3();
 extern "C" void flush_tlb(uint64_t addr);
 
+// highest address that isn't valid
+// 0x00007FFFFFFFFFFF + 1
 static constexpr uint64_t USER_SPACE_TOP = 0x0000800000000000ull;
 
 struct page_indices {

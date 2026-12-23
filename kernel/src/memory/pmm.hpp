@@ -11,7 +11,8 @@
 typedef unsigned long paddr_t;
 
 namespace PMM {
-    // inits internal PMM structures
+    // makes a bitmap out of all usable physical frames in RAM
+    // initializes internal PMM structures
     // does nothing if PMM has already been init
     void init_PMM(struct limine_memmap_response* memmap, uint64_t hhdm_offset);
 

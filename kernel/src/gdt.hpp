@@ -6,6 +6,8 @@
 #define GDT_USER_CODE   (0x28 | 3)
 #define GDT_USER_DATA   (0x30 | 3)
 
+// global descriptor table entry
+// it tells the CPU about memory segments
 struct gdt_entry {
     uint16_t limit_low;     // Lower 16 bits of the limit
     uint16_t base_low;      // Lower 16 bits of the base
@@ -21,4 +23,4 @@ struct gdt_ptr {
 } __attribute__((packed));
 
 // inits gdt table and loads it
-void setup_gdt();
+void setup_gdt(struct tss_entry *tss);

@@ -8,8 +8,6 @@
 struct gdt_entry gdt[7];
 struct gdt_ptr gdtr;
 
-extern struct tss_entry tss;
-
 static void gdt_set_gate(int num, uint8_t access, uint8_t gran) {
     gdt[num].base_low = 0;
     gdt[num].base_middle = 0;
@@ -39,7 +37,7 @@ static void gdt_set_tss(int num, uint64_t base, uint32_t limit) {
 
 extern "C" void load_gdt(uint64_t pointer_address);
 
-void setup_gdt() {
+void setup_gdt(struct tss_entry *tss) {
     // NULL entry
     gdt_set_gate(0, 0, 0);
 
@@ -53,7 +51,7 @@ void setup_gdt() {
     // Gran   0xAF: Page-Granularity(1), 64-bit Long Mode(1), Limit High(1111)
     gdt_set_gate(2, 0x92, 0xAF);
 
-    uint64_t tss_base  = reinterpret_cast<uint64_t>(&tss);
+    uint64_t tss_base  = reinterpret_cast<uint64_t>(tss);
     uint32_t tss_limit = sizeof(struct tss_entry) - 1;
     gdt_set_tss(3, tss_base, tss_limit);
 

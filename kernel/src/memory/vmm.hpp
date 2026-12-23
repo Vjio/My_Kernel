@@ -2,6 +2,9 @@
 #include <stdint.h>
 #include <stddef.h>
 
+// https://connormcgarr.github.io/paging/
+// good refresher on pml4 and x86 paging
+
 #define PTE_PRESENT          0b00001
 #define PTE_READ_WRITE       0b00010
 #define PTE_USER             0b00100
