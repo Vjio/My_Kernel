@@ -36,7 +36,7 @@ FileSystem::FileSystem(struct superblock *superblock, Drive *drive)
 }
 
 FileSystem::~FileSystem() {
-    for (int i = 0; i < inode_cache_size; i++) {
+    for (uint32_t i = 0; i < inode_cache_size; i++) {
         // dont try to grab cache entry lock. inode_return also needs the lock
         while (inode_cache[i] != nullptr) {
             // inode return updates the head of the cache
@@ -81,7 +81,7 @@ VSFS *VSFS::write_vsfs(Drive *drive, struct superblock *superblock) {
     uint32_t inode_bitmap_bytes = (superblock->inode_count + 7) / 8;
     superblock->inode_bitmap_blocks = (inode_bitmap_bytes + superblock->block_size - 1) / superblock->block_size;
     // zero out bitmap
-    for (int i = 0; i < superblock->inode_bitmap_blocks; i++) {
+    for (uint32_t i = 0; i < superblock->inode_bitmap_blocks; i++) {
         drive->disk_write((superblock->inode_bitmap_start + i) * superblock->block_size,
             superblock->block_size, zero_buf);
     }
@@ -97,7 +97,7 @@ VSFS *VSFS::write_vsfs(Drive *drive, struct superblock *superblock) {
     // ceil(data_blocks / blocks_per_group)
     superblock->data_bitmap_blocks = (superblock->data_blocks + blocks_per_group - 1) / blocks_per_group;
     // zero out bitmap
-    for (int i = 0; i < superblock->data_bitmap_blocks; i++) {
+    for (uint32_t i = 0; i < superblock->data_bitmap_blocks; i++) {
         drive->disk_write((superblock->data_bitmap_start + i) * superblock->block_size,
             superblock->block_size, zero_buf);
     }
@@ -735,7 +735,7 @@ void FileSystem::free_disk_inode(struct inode *inode) {
         drive->disk_read(inode->data->indirect_p_1 * static_cast<uint64_t>(superblock->block_size),
             superblock->block_size, indirect_p_1_table);
 
-        for (uint32_t i = 0; i >= 0 && i < inode->data->blocks - NR_DIRECT_P && i < INDIRECT_1_CAPACITY; i++) {
+        for (uint32_t i = 0; i < inode->data->blocks - NR_DIRECT_P && i < INDIRECT_1_CAPACITY; i++) {
             if (indirect_p_1_table[i])
                 data_bitmap_free(indirect_p_1_table[i] - superblock->data_start);            
         }

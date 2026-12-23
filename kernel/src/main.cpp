@@ -74,14 +74,14 @@ volatile struct limine_memmap_request memmap_request = {
     .response = nullptr
 };
 
-// __attribute__((used, section(".limine_requests")))
-// static volatile struct limine_module_request module_request = {
-//     .id = LIMINE_MODULE_REQUEST_ID,
-//     .revision = 0,
-//     .response = nullptr,
-//     .internal_module_count = 0,
-//     .internal_modules = nullptr
-// };
+__attribute__((used, section(".limine_requests")))
+static volatile struct limine_module_request module_request = {
+    .id = LIMINE_MODULE_REQUEST_ID,
+    .revision = 0,
+    .response = nullptr,
+    .internal_module_count = 0,
+    .internal_modules = nullptr
+};
 
 }
 
@@ -312,13 +312,13 @@ extern "C" void kmain() {
     // TODO: once stdin, stdout etc are added to all programs
     // add it to kernel program too
 
-    // struct elf_source src;
-    // src.ctx = reinterpret_cast<void *>(module_request.response->modules[0]->address);
-    // src.size = module_request.response->modules[0]->size;
+    struct elf_source src;
+    src.ctx = reinterpret_cast<void *>(module_request.response->modules[0]->address);
+    src.size = module_request.response->modules[0]->size;
 
-    // create_user_process("proc", &src, nullptr);
+    create_user_process("proc", &src, nullptr);
 
     // We're done, just hang...
-    // kernel_thread->base_level = 1;
+    kernel_thread->base_level = 1;
     hcf();
 }

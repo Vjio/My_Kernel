@@ -179,10 +179,10 @@ long write(int fd, char *buf, size_t count) {
 
     // stds are not yet implemented
     if (fd == STDOUT || fd == STDERR || fd == STDIN) {
-
         // two threads tring to write at the same time will currently lead to jumbled output
-        // since i chose to reenable interrupts in this syscall (since the user can just
-        // ask to print 1 billion characters and that would freeze the system if interrupts are still masked)
+        // since i chose to reenable interrupts in this syscall (or the user can just
+        // ask to print 1 billion characters and that would freeze the system if interrupts
+        // are still masked)
         // TODO: fix by adding a lock
         
         __asm__ volatile("sti");
@@ -455,8 +455,8 @@ int linkat(int old_dir_fd, char *old_path, int new_dir_fd, char *new_path, int f
 
     char kernel_old_path[MAX_PATH_SIZE];
     char kernel_new_path[MAX_PATH_SIZE];
-    if (!copy_string_from_user(kernel_old_path, old_path, sizeof(kernel_old_path)) == 0 ||
-        !copy_string_from_user(kernel_new_path, new_path, sizeof(kernel_new_path)) == 0)
+    if (copy_string_from_user(kernel_old_path, old_path, sizeof(kernel_old_path)) == 0 ||
+        copy_string_from_user(kernel_new_path, new_path, sizeof(kernel_new_path)) == 0)
         return -1;
 
     uint32_t old_base = at_base_inode(running_process, old_dir_fd);

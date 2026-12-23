@@ -126,12 +126,12 @@ long tty_read(struct tty *tty, char *buf, int n) {
     acquire(&tty->lock);
     while (true) {
         if (tty->ready_len > 0) {
-            while (read_bytes < n & tty->ready_len > 0) {
+            while (read_bytes < n && tty->ready_len > 0) {
                 char c = tty->ready[tty->ready_head];
                 tty->ready_head = (tty->ready_head + 1) % TTY_READY_MAX;
                 tty->ready_len--;
 
-                buf[++read_bytes] = c;
+                buf[read_bytes++] = c;
                 if (c == '\n')
                     break;
             }
@@ -146,7 +146,7 @@ long tty_read(struct tty *tty, char *buf, int n) {
         }
 
         struct thread *thread = Scheduler::get_current_scheduler()->get_running_thread();
-        if (tty->waiting_thread != nullptr & tty->waiting_thread != thread) {
+        if (tty->waiting_thread != nullptr && tty->waiting_thread != thread) {
             // TODO: add support for multiple threads to wait to read
             release(&tty->lock);
             return -1;

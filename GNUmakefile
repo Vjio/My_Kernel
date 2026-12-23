@@ -180,13 +180,17 @@ kernel/.deps-obtained:
 kernel: kernel/.deps-obtained
 	$(MAKE) -C kernel
 
-$(IMAGE_NAME).iso: limine-binary/limine kernel
+.PHONY: shell
+shell: kernel/.deps-obtained
+	$(MAKE) -C userland shell
+
+$(IMAGE_NAME).iso: limine-binary/limine kernel shell
 	rm -rf iso_root
 	mkdir -p iso_root/boot
 	cp -v kernel/bin-$(ARCH)/kernel iso_root/boot/
 	mkdir -p iso_root/boot/limine
 	cp -v limine.conf iso_root/boot/limine/
-# 	cp -v userland/hello.elf iso_root/boot/
+	cp -v userland/shell.elf iso_root/boot/
 	mkdir -p iso_root/EFI/BOOT
 ifeq ($(ARCH),x86_64)
 	cp -v limine-binary/limine-bios.sys limine-binary/limine-bios-cd.bin limine-binary/limine-uefi-cd.bin iso_root/boot/limine/

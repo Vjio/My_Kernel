@@ -82,6 +82,12 @@ struct thread {
 };
 
 struct process {
+    // process that spawned this process
+    struct process *parent;
+    // first child in list of this process' children
+    struct process *child_list_head;
+    // next child in this process' parent's children list
+    struct process *next;
     struct file *fds[MAX_FILE_FD];
     struct inode *cwd;
     FileSystem *fs;
@@ -96,6 +102,8 @@ struct process {
     char name[MAX_NAME_LEN];
     struct spinlock lock;
     bool is_kernel_process;
+    // return value that will be reaped upon process finishing
+    int return_value;
 };
 
 inline void thread::thread_exit() {
@@ -111,7 +119,7 @@ inline void thread::thread_exit() {
 
     release(&parent->lock);
     status = DEAD;
-    while (true) 
+    while (true)
         asm volatile("hlt");
 }
 

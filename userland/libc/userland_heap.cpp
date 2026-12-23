@@ -1,8 +1,8 @@
 #include "userland_heap.hpp"
-#include "../memory/memory.hpp"
-#include "../locking/lock.h"
-#include "../stdio.hpp"
-#include "userland.hpp"
+#include "memory.hpp"
+#include "spinlock.h"
+#include "stdio.hpp"
+#include "../userland.hpp"
 #include <stdint.h>
 #include <stdbool.h>
 
@@ -73,7 +73,7 @@ static void expand_heap(struct heap_node *last_node, size_t requested_size, bool
     last_node->next = new_node;
 }
 
-void *userland::malloc(size_t size) {
+void *malloc(size_t size) {
     if (size < MIN_ALLOC_SIZE)
         size = MIN_ALLOC_SIZE;
 
@@ -142,7 +142,7 @@ void *userland::malloc(size_t size) {
             + sizeof(struct heap_node));
 }
 
-void *userland::zalloc(size_t size) {
+void *zalloc(size_t size) {
     void *ptr = malloc(size);
     
     if (ptr != nullptr)
@@ -151,7 +151,7 @@ void *userland::zalloc(size_t size) {
     return ptr;
 }
 
-void *userland::calloc(size_t num, size_t size) {
+void *calloc(size_t num, size_t size) {
     if (num != 0 && size > SIZE_MAX / num)
         return nullptr;
 
@@ -187,7 +187,7 @@ static void try_merge_with_right(struct heap_node *node) {
     }
 }
 
-void userland::free(void *ptr) {
+void free(void *ptr) {
     if (ptr == nullptr)
         return;
 
@@ -209,7 +209,7 @@ void userland::free(void *ptr) {
     try_merge_with_left(node);
 }
 
-void *userland::realloc(void *ptr, size_t size) {
+void *realloc(void *ptr, size_t size) {
     if (ptr == nullptr)
         return malloc(size);
 

@@ -39,9 +39,9 @@ Implemented so far:
 - userland (syscalls)
 - file system (vsfs)
 - elf loader
+- cli
 
 Working on:
-- cli
 - SMP
 
 ## Documentation

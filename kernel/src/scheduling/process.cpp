@@ -167,10 +167,13 @@ struct process *create_process_common(char *name) {
     process->nr_of_threads = 0;
     process->next_stack_slot = 0;
     process->lock.locked = false;
+    process->child_list_head = nullptr;
+    process->next = nullptr;
 
-    struct process *parent_proccess = Scheduler::get_current_scheduler()->get_running_thread()->parent;
-    process->fs = parent_proccess->fs;
-    process->cwd = process->fs->inode_get(parent_proccess->cwd->inode_nr);
+    struct process *parent_process = Scheduler::get_current_scheduler()->get_running_thread()->parent;
+
+    process->fs = parent_process->fs;
+    process->cwd = process->fs->inode_get(parent_process->cwd->inode_nr);
     if (process->cwd == nullptr) {
         free(process);
         return nullptr;
@@ -184,16 +187,19 @@ struct process *create_process_common(char *name) {
     }
     process->phys_page_table = pml4_phys;
 
+    acquire(&parent_process->lock);
+    process->next = parent_process->child_list_head;
+    parent_process->child_list_head = process;
+
     // TODO: add stdin, stdout and stderr to every process
 
-    acquire(&parent_proccess->lock);
     for (int i = 0; i < MAX_FILE_FD; i++) {
-        if (parent_proccess->fds[i]) {
-            parent_proccess->fds[i]->ref++;
-            process->fds[i] = parent_proccess->fds[i];
+        if (parent_process->fds[i]) {
+            parent_process->fds[i]->ref++;
+            process->fds[i] = parent_process->fds[i];
         }
     }
-    release(&parent_proccess->lock);
+    release(&parent_process->lock);
 
     return process;
 }
@@ -366,6 +372,9 @@ void populate_kernel_process_struct(struct process *proc) {
     proc->pid = next_free_pid++;
     proc->lock.locked = false;
     proc->is_kernel_process = true;
+    proc->parent = nullptr;
+    proc->child_list_head = nullptr;
+    proc->next = nullptr;
 }
 
 void thread::thread_sleep(uint64_t ticks) {

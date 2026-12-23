@@ -126,6 +126,7 @@ void Scheduler::every_tick(struct interrupt_frame *frame) {
 
     // point the TSS at this thread's kernel-mode landing stack so the
     // next ring3->ring0 transition (timer, fault, syscall) has somewhere to push to
+    // every switch to a new thread recomputes and then overwrittes rsp0
     if (running_thread->kernel_stack != nullptr) {
         tss.rsp[0] = reinterpret_cast<uint64_t>(running_thread->kernel_stack) + STACK_SIZE;
     }
